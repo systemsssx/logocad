@@ -1,0 +1,24 @@
+name: 功能建议
+description: 新指令、标准工业部件、导出格式或 AI 接口建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出语法、标准件或工作台体验建议。日常零件脚本分享请前往 [Discussions](https://github.com/systemsssx/logocad/discussions)。
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你正在画哪类零件，卡在什么地方？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的语法或交互方式
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 零件脚本与 AI 建模交流
+    url: https://github.com/systemsssx/logocad/discussions
+    about: 分享 .lcad 参数零件、探讨语法与 AI 直调用法
+  - name: 项目介绍页（HTML Blog）
+    url: https://systemsssx.github.io/logocad/
+    about: 查看完整设计说明、界面实景与下载校验信息

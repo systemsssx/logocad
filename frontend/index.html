@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="parchment">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogoCAD · 空间游标工业建模台</title>
+  <link rel="stylesheet" href="/styles/tokens.css?v=2.2" />
+  <link rel="stylesheet" href="/styles/workbench.css?v=2.2" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- 40px 锁死防折行顶栏 -->
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-seal" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/>
+            <polyline points="3 7 12 12 21 7"/>
+            <line x1="12" y1="12" x2="12" y2="22"/>
+          </svg>
+        </span>
+        <span class="brand-title">LOGOCAD · I</span>
+        <span class="brand-sub">OpenCASCADE 7.9.3 解析曲面内核</span>
+      </div>
+
+      <div class="topbar-mid">
+        <button id="btnProjNew" class="btn" type="button" title="新建空白工程 (Ctrl+N)">新建</button>
+        <div class="btn-split">
+          <button id="btnProjOpen" class="btn" type="button" title="打开本地 .lcad 工程文件 (Ctrl+O)">打开</button>
+          <button id="btnProjRecent" class="btn btn-caret" type="button" title="最近打开的工程文件">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+        <button id="btnProjSave" class="btn" type="button" title="保存当前 .lcad 工程（已绑定路径直接原地覆写 · Ctrl+S）">保存</button>
+        <button id="btnProjSaveAs" class="btn" type="button" title="另存为新的 .lcad 工程文件 (Ctrl+Shift+S)">另存</button>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <button id="btnImportPart" class="btn" type="button" title="打开工业标准部件库并追加拼接到当前代码末尾">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          导入部件
+        </button>
+        <button id="btnRun" class="btn btn-seal" type="button" title="立即编译运行 (Ctrl+Enter)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+          运行建模
+        </button>
+        <span id="statusPill" class="status-pill is-ok">
+          <span class="status-dot"></span>
+          <span id="statusText">就绪 · 空白画布</span>
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btnExportMenuToggle" class="btn" type="button" title="导出工业 CAD 格式 (STEP / DXF / STL)">
+          导出
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <button id="btnAiModal" class="btn" type="button" title="查看 AI 直调接口与复制 AI 建模规范">AI 接口</button>
+        <div id="themeSeg" class="theme-seg" title="切换护眼制图台皮肤">
+          <button type="button" data-theme="parchment" class="is-active">羊皮</button>
+          <button type="button" data-theme="vellum-light">素笺</button>
+          <button type="button" data-theme="walnut-night">夜制</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主工作区：左图右码 -->
+    <main class="folio-workspace">
+      <!-- 左侧：精雕 3D CAD 工程视口 -->
+      <section id="viewportPane" class="viewport-pane">
+        <div class="viewport-watermark" aria-hidden="true"></div>
+        <div id="viewportCanvasWrap" class="viewport-canvas-wrap"></div>
+
+        <!-- 顶部制图悬浮控制条 -->
+        <div class="vp-toolbar">
+          <div class="vp-group">
+            <button id="btnViewIso" class="vp-btn" title="等轴测视角">等轴</button>
+            <button id="btnViewFront" class="vp-btn" title="正视图 (-Y)">前视</button>
+            <button id="btnViewTop" class="vp-btn" title="俯视图 (+Z)">俯视</button>
+            <button id="btnViewRight" class="vp-btn" title="右视图 (+X)">右视</button>
+            <button id="btnViewSketch" class="vp-btn vp-btn-accent" title="视角垂直正对当前高亮草图面正面 (快捷键 T / Alt+T)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="4" y="4" width="16" height="16" rx="1"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              正视草图 [T]
+            </button>
+            <button id="btnOrtho" class="vp-btn" title="切换正交 / 透视投影">透视投影</button>
+            <button id="btnFit" class="vp-btn" title="居中适配模型">居中</button>
+          </div>
+
+          <div class="vp-group">
+            <button id="btnTransparent" class="vp-btn" title="切换双通道无闪烁透明视图">透明视图</button>
+            <div id="opacityControl" class="opacity-control is-dim" title="调节实体透明度">
+              <span>透明</span>
+              <input id="opacitySlider" class="opacity-slider" type="range" min="8" max="95" value="38" />
+              <span id="opacityVal" class="opacity-val">38%</span>
+            </div>
+            <button id="btnWireframe" class="vp-btn" title="叠加三角网格视图（可与透明视图同时开启）">三角网格</button>
+            <button id="btnEdges" class="vp-btn is-active" title="显示 B-Rep 精确轮廓棱线">特征边线</button>
+            <button id="btnSectionToggle" class="vp-btn" title="打开实时剖切观察面">剖切</button>
+          </div>
+        </div>
+
+        <!-- 剖切浮点面板 -->
+        <div id="sectionPopover" class="section-popover" hidden>
+          <div class="section-row">
+            <span>启用实时剖切面</span>
+            <input id="sectionEnable" type="checkbox" />
+          </div>
+          <div class="section-row">
+            <span>剖切法向轴</span>
+            <div id="sectionAxes" class="axis-pills">
+              <button type="button" data-axis="X">X</button>
+              <button type="button" data-axis="Y">Y</button>
+              <button type="button" data-axis="Z" class="is-active">Z</button>
+            </div>
+          </div>
+          <div class="section-row">
+            <input id="sectionSlider" class="opacity-slider" style="width: 170px;" type="range" min="2" max="98" value="50" />
+            <span id="sectionPct" class="opacity-val">50%</span>
+          </div>
+        </div>
+
+        <!-- 右上角 3D 罗盘指示器 -->
+        <div class="compass-wrap" title="点击轴端对齐标准正交视角">
+          <svg id="compassSvg" class="compass-svg" viewBox="0 0 68 68"></svg>
+        </div>
+
+        <!-- 底部测量与游标状态卡 -->
+        <div class="vp-hud-bottom">
+          <div id="hudSpecs" class="hud-card"></div>
+          <div id="hudMeasure" class="hud-card hud-measure"></div>
+          <div id="hudCursor" class="hud-card"></div>
+        </div>
+      </section>
+
+      <!-- 中缝分隔脊柱 -->
+      <div id="folioSplitter" class="folio-splitter" title="左右拖拽调整视口与代码比例"></div>
+
+      <!-- 右侧：代码与参数编辑台 -->
+      <aside class="editor-pane">
+        <div class="editor-header">
+          <div class="editor-title-wrap">
+            <span class="editor-header-title">SCRIPT</span>
+            <span id="projectFileBadge" class="project-file-badge" title="未保存的空白工程">未命名工程.lcad</span>
+          </div>
+          <div class="editor-actions">
+            <button id="btnUndo" class="ed-mini-btn" type="button" title="撤回 (Ctrl+Z)" disabled>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+              </svg>
+              撤回
+            </button>
+            <button id="btnRedo" class="ed-mini-btn" type="button" title="重做 (Ctrl+Y)" disabled>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+              </svg>
+              重做
+            </button>
+            <button id="btnClearCode" class="ed-mini-btn" type="button" title="清空当前代码与画布（支持撤回）">清空</button>
+            <span id="editorLineInfo" class="editor-line-info">第 1 行</span>
+          </div>
+        </div>
+
+        <div class="code-stage">
+          <div id="editorGutter" class="gutter"></div>
+          <div id="editorScrollWrap" class="editor-scroll-wrap">
+            <div id="activeLineBand" class="active-line-band"></div>
+            <textarea
+              id="codeEditor"
+              class="code-textarea"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              placeholder="// 空白画布：打字触发指令联想，或点顶栏「导入工业部件」拼接标准件&#10;// 例：CIRCLE 12 (纯线框 -> BODY 拉伸为无盖薄曲面)&#10;// 例：CIRCLE 12 FILL (实心面 -> BODY 拉伸为封闭圆柱体)"
+            ></textarea>
+            <div id="imePopup" class="ime-popup" hidden></div>
+          </div>
+        </div>
+
+        <div id="errorBanner" class="error-banner"></div>
+
+        <!-- 底部全量分模块指令速查抽屉 -->
+        <div class="drawer-wrap">
+          <button id="drawerToggle" class="drawer-toggle" type="button">
+            <span><span class="drawer-arrow">▸</span> 全量指令速查（按模块分类 · 点击插入）</span>
+            <span id="cheatCountBadge" class="editor-line-info">2D · 3D · 逻辑</span>
+          </button>
+          <div id="drawerBody" class="drawer-body" hidden>
+            <div class="cheat-toolbar">
+              <div id="cheatTabs" class="cheat-tabs">
+                <button type="button" data-mod="all" class="is-active">全部</button>
+                <button type="button" data-mod="2d">2D 草图</button>
+                <button type="button" data-mod="3d">3D 成型</button>
+                <button type="button" data-mod="logic">逻辑数学</button>
+              </div>
+              <input id="cheatSearch" class="cheat-search" type="text" placeholder="检索指令..." />
+            </div>
+            <div id="cheatsheetGrid" class="cheatsheet-grid"></div>
+          </div>
+        </div>
+
+        <div class="hint-bar">
+          <span>左键旋转 · 右键平移 · 滚轮焦点缩放 · 点边测距</span>
+          <span>Ctrl+S 保存 · Ctrl+Z 撤回 · T 正视草图</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 顶栏悬浮菜单（独立挂载于顶栏外，防 40px overflow:hidden 裁切） -->
+  <div id="recentMenu" class="floating-menu" hidden></div>
+  <div id="exportMenu" class="floating-menu" hidden>
+    <button id="btnExportStep" class="menu-item" type="button">
+      <span class="menu-item-title">导出 STEP</span>
+      <span class="menu-item-sub">无损 B-Rep 工业曲面</span>
+    </button>
+    <button id="btnExportDxf" class="menu-item" type="button">
+      <span class="menu-item-title">导出 DXF</span>
+      <span class="menu-item-sub">二维草图激光切割</span>
+    </button>
+    <button id="btnExportStl" class="menu-item" type="button">
+      <span class="menu-item-title">导出 STL</span>
+      <span class="menu-item-sub">高精度三维打印网格</span>
+    </button>
+  </div>
+
+  <input id="fileInputLcad" type="file" accept=".lcad,.txt" hidden />
+
+  <!-- .lcad 工程拖拽提示遮罩 -->
+  <div id="dragOverlay" class="drag-overlay" hidden>
+    <div class="drag-card">
+      <span class="drag-title">RELEASE TO OPEN · 打开工程</span>
+      <span class="drag-sub">松手立即载入该 .lcad 工程文件与已保存视角</span>
+    </div>
+  </div>
+
+  <!-- 未保存修改确认弹窗 -->
+  <div id="unsavedModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet modal-sheet-xs">
+      <div class="modal-header">
+        <div>
+          <span class="modal-title">UNSAVED DRAFT · 工程尚未存盘</span>
+          <span id="unsavedModalMsg" class="modal-sub">当前工程尚有未保存的修改，是否先保存后再继续？</span>
+        </div>
+      </div>
+      <div class="unsaved-actions">
+        <button id="btnUnsavedSave" class="btn btn-seal" type="button">保存并继续</button>
+        <button id="btnUnsavedDiscard" class="btn" type="button">不保存</button>
+        <button id="btnUnsavedCancel" class="btn" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工业部件卡片库弹窗（追加模式） -->
+  <div id="partsModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-title">INDUSTRIAL CODEX · 常用工业部件库</span>
+          <span class="modal-sub">点击卡片将带完整参数注释的代码追加到当前编辑器末尾（基于现行游标位置生成）</span>
+        </div>
+        <button id="btnClosePartsModal" class="ed-mini-btn" type="button">关闭 [Esc]</button>
+      </div>
+      <div id="partsCatTabs" class="parts-tabs"></div>
+      <div id="partsGrid" class="parts-grid"></div>
+    </div>
+  </div>
+
+  <!-- AI 专属接口弹窗 -->
+  <div id="aiModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-header">
+        <div>
+          <span class="modal-title">AI DIRECT BRIDGE · 智能体直调协议</span>
+          <span class="modal-sub">可复制完整 AI 建模规范喂给外部模型，或直接通过本机 HTTP / CLI 实时推送建模</span>
+        </div>
+        <button id="btnCloseAiModal" class="ed-mini-btn" type="button">关闭 [Esc]</button>
+      </div>
+      <div class="ai-modal-body">
+        <div class="ai-endpoint-box">
+          <div><span class="ai-tag">GET</span> <code>/api/ai/spec</code> — 读取完整 AI 建模规则说明书</div>
+          <div><span class="ai-tag">GET</span> <code>/api/ai/workspace</code> — 获取当前窗口源码与包围盒/体积</div>
+          <div><span class="ai-tag">POST</span> <code>/api/ai/compile</code> — 静默预编译校验并返回精准尺寸与报错行</div>
+          <div><span class="ai-tag">POST</span> <code>/api/ai/push</code> — 编译通过后实时推送至当前窗口刷新 3D 视口</div>
+          <div><span class="ai-tag">POST</span> <code>/api/ai/export</code> — 编译并直接落盘 STEP / DXF / STL</div>
+          <div><span class="ai-tag">CLI</span> <code>python C:/work/logocad/logocad_cli.py spec|validate|push|export</code></div>
+        </div>
+        <div class="ai-modal-actions">
+          <button id="btnCopyAiGuide" class="btn btn-seal" type="button">一键复制完整 AI 建模提示词</button>
+          <span id="aiCopyFeedback" class="editor-line-info"></span>
+        </div>
+        <pre id="aiSpecPreview" class="ai-spec-preview"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js?v=2.2"></script>
+</body>
+</html>

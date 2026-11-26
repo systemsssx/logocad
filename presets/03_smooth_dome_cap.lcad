@@ -1,0 +1,25 @@
+// 03 · 零锯齿流线穹顶壳体 (REPEAT + SCALE_TO 光滑 NURBS)
+COLOR "#D4C098"
+
+// 用 REPEAT + SCALE_TO 绘制平滑穹顶封头（内核自动合成 C2 光滑 NURBS 曲面）
+CIRCLE 56 FILL
+VAR steps = 18
+VAR total_h = 26
+
+BODY
+  UP 10
+  STEP
+  REPEAT steps AS i
+    VAR t = (i + 1) / steps
+    UP (total_h / steps)
+    SCALE_TO sqrt(max(0.0, 1 - t * t))
+  END
+DONE
+
+// 一键从底面掏空成 2.5mm 等壁厚工业防护壳罩
+SHELL 2.5 BOTTOM
+
+// 顶部开 Ø14mm 传感器穿线孔
+MOVE 0 0 36
+CIRCLE 14 FILL
+DRILL 14 10

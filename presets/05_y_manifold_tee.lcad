@@ -1,0 +1,44 @@
+// 05 · 立体斜支管与加强筋支座 (SET/RESET + WEDGE + PITCH)
+COLOR "#C9C0B0"
+
+// 1. 安装底板与加强筋
+RECT 90 54 r=6 FILL
+BODY
+  UP 8
+DONE
+
+SET "base_top"
+// 四角沉头孔
+REPEAT 2 AS ix
+  REPEAT 2 AS iy
+    RESET "base_top"
+    RIGHT (ix * 68 - 34)
+    GO (iy * 34 - 17)
+    CBORE "M5" THROUGH
+  END
+END
+
+// 2. 主立柱管道
+RESET "base_top"
+CLEAR
+RING 32 20 FILL
+BODY
+  UP 40
+DONE
+
+// 3. 退回半高处，游标侧倾 48 度伸出斜向支管
+RESET "base_top"
+UP 18
+PITCH 48
+SET "branch_plane"
+CIRCLE 24 FILL
+BODY
+  UP 32
+DONE
+
+// 4. 在斜向支管端面打通中心流道，并留存斜面草图供按 T 正视检查
+RESET "branch_plane"
+UP 32
+CLEAR
+CIRCLE 14 FILL
+DRILL 14 38

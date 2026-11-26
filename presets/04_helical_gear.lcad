@@ -1,0 +1,20 @@
+// 04 · 渐开线斜齿轮与键槽轴孔 (GEAR2D + TWIST)
+COLOR "#C3A978"
+
+// 标准模数 m=2, 齿数 z=20 的真渐开线齿轮，中心自带平键槽轴孔
+GEAR2D 2.0 20 FILL
+KEY_HOLE 12 4 1.8 ERASE
+
+// 沿 Z 轴拉伸 16mm 同时自旋 18 度，形成精确螺旋斜齿轮
+BODY
+  UP 16
+  TWIST 18
+DONE
+
+// 端面小倒角去毛刺
+CHAMFER 0.5 TOP
+CHAMFER 0.5 BOTTOM
+
+// 游标回到中心，向上观察齿轮顶面草图
+CLEAR
+CIRCLE 12 FILL

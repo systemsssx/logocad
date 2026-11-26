@@ -1,0 +1,48 @@
+name: Bug 报告
+description: 建模编译报错、几何布尔异常、导出失真或窗口问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请附上能复现问题的最小 `.lcad` 脚本片段，通常能直接定位。
+        脚本写法交流与零件分享欢迎前往 [Discussions](https://github.com/systemsssx/logocad/discussions)。
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本与运行方式
+      placeholder: v2.2.0（绿色版 LogoCAD.exe / 源码运行）
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题模块
+      options:
+        - 语法解析 / 变量与函数
+        - 2D 草图（FILL / ERASE / OFFSET / 截面）
+        - 3D 成型（BODY / NURBS 放样 / 布尔 / 圆角抽壳）
+        - STEP / DXF / STL 导出
+        - .lcad 工程保存与视角恢复
+        - AI HTTP / CLI 接口
+        - 桌面窗口 / 3D 视口 / 编辑器
+    validations:
+      required: true
+
+  - type: textarea
+    id: script
+    attributes:
+      label: 最小复现脚本 (.lcad)
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期几何与实际报错
+    validations:
+      required: true

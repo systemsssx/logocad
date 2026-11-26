@@ -1,0 +1,41 @@
+// 02 · 多孔铝合金电机安装板 (2D FILL + ERASE 降维造型)
+COLOR "#C7C2B8"
+
+// 全部减料孔槽直接在 2D 草图阶段完成，ZERO 3D 布尔计算
+RECT 110 86 r=8 FILL
+
+// 中央电机定位止口大孔
+CIRCLE 38 ERASE
+
+// 四角安装圆孔 (用 AT2D 局部定位挖除)
+AT2D 42 30
+  CIRCLE 6.5 ERASE
+END
+AT2D -42 30
+  CIRCLE 6.5 ERASE
+END
+AT2D -42 -30
+  CIRCLE 6.5 ERASE
+END
+AT2D 42 -30
+  CIRCLE 6.5 ERASE
+END
+
+// 两侧散热与皮带张紧腰型长孔
+AT2D -34 0
+  SLOT 20 8 ERASE
+END
+AT2D 34 0
+  SLOT 20 8 ERASE
+END
+
+// 顶部张紧圆弧腰型调节槽
+AT2D 0 0
+  ARC_SLOT 28 70 5.5 ERASE
+END
+
+// 一气呵成拉出 8mm 厚工业安装板并倒 C0.8 边角
+BODY
+  UP 8
+DONE
+CHAMFER 0.8 TOP

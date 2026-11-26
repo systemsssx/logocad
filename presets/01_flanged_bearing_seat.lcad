@@ -1,0 +1,39 @@
+// 01 · 阶梯法兰轴承座 (SET/RESET 与 M4 沉头孔)
+COLOR "#CFC6B4"
+
+// 1. 法兰底盘：2D 先用 FILL + ERASE 直接挖出中心轴承通孔，再一步拉高
+CIRCLE 72 FILL
+CIRCLE 24 ERASE
+BODY
+  UP 10
+DONE
+
+// 2. 存入法兰顶面基准存档点
+SET "flange_top"
+
+// 3. 围绕中心 Ø54mm 分布圆，打 6 个国标 M4 内六角沉头螺丝孔
+VAR pcd_r = 27
+REPEAT 6 AS i
+  RESET "flange_top"
+  ROTATE Z (i * 60)
+  GO pcd_r
+  CBORE "M4" THROUGH
+END
+
+// 4. 回到法兰顶面，长出中心轴承凸台并倒圆角
+RESET "flange_top"
+CLEAR
+CIRCLE 44 FILL
+CIRCLE 24 ERASE
+BODY
+  UP 26
+DONE
+FILLET 1.5 TOP
+
+// 5. 移动至凸台侧面，旋转 90 度立起草图平面并钻 Ø6mm 侧面锁紧销孔
+RESET "flange_top"
+UP 14
+PITCH 90
+GO 0
+CIRCLE 6 FILL
+DRILL 6 18 tip=118

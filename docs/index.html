@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-skin="blueprint">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LogoCAD · I — 用三维空间游标写代码的实体参数建模台</title>
   <meta name="description" content="Logo Suite 一号器物：以三维局部游标驱动 OpenCASCADE 7.9.3 解析几何内核的本地桌面建模台，区分二维线壳与实心实体，支持 STEP/DXF/STL 导出与 AI 实时推图。" />
   <meta property="og:title" content="LogoCAD · I — 用三维空间游标写代码的实体参数建模台" />
@@ -530,22 +530,93 @@
       font-family: var(--font-body); font-size: 13px;
     }
 
+    .title-block, .navy-stage, .prose-col, .margin-stack, .bench-code, .bench-spec, .bench-view,
+    .plate-card, .rev-left, .rev-right, .hash-bar, .svg-scroll { min-width: 0; }
+    .hash-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .svg-mobile-hint { display: none; font-size: 11.5px; color: var(--ink-faint); text-align: center; margin-top: 4px; }
+    .m-short { display: inline; }
+
     @media (max-width: 1020px) {
       .sheet-stamp { display: none; }
       .bp-hero, .tufte-grid, .bench-board, .plates-dual, .bp-gallery, .rev-block { grid-template-columns: 1fr; }
       .rev-left { border-right: none; border-bottom: 1px solid var(--rule); }
       .ledger-row { grid-template-columns: 1fr; gap: 4px; }
     }
+
+    @media (max-width: 720px) {
+      .draft-topbar {
+        height: calc(46px + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) calc(12px + env(safe-area-inset-right, 0px)) 0 calc(12px + env(safe-area-inset-left, 0px));
+        gap: 8px;
+      }
+      .m-full { display: none; }
+      .suite-pill { padding: 4px 8px; font-size: 11px; letter-spacing: 0.08em; }
+      .tb-link:not(.is-primary) { display: none; }
+      .skin-btn { padding: 3px 7px; font-size: 11.5px; }
+      .tb-link.is-primary { padding: 4px 10px; font-size: 12px; }
+
+      .drawing-sheet { margin: 10px auto 34px; padding: 0 8px; }
+      .sheet-frame { padding: 4px; }
+      .sheet-inner { padding: 14px 13px 22px; }
+      .sheet-coords { padding-bottom: 10px; margin-bottom: 16px; font-size: 10px; letter-spacing: 0.14em; }
+      .sheet-coords span:nth-child(2), .sheet-coords span:nth-child(3) { display: none; }
+
+      .bp-hero { gap: 16px; margin-bottom: 28px; }
+      .tb-band-top { padding: 8px 14px; font-size: 10.2px; }
+      .tb-main { padding: 18px 15px 16px; }
+      .tb-h1 { font-size: clamp(28px, 8.2vw, 38px); white-space: nowrap; }
+      .tb-sub-en { font-size: 10.8px; letter-spacing: 0.14em; margin-bottom: 12px; }
+      .tb-lead { font-size: 14.6px; line-height: 1.76; margin-bottom: 16px; }
+      .tb-btns .btn-primary { width: 100%; justify-content: center; padding: 10px 14px; }
+      .tb-btns .btn:not(.btn-primary) { flex: 1; justify-content: center; padding: 8px 10px; font-size: 13px; }
+      .tb-spec-cell { padding: 9px 8px; }
+      .tb-spec-k { font-size: 9px; letter-spacing: 0.1em; }
+      .tb-spec-v { font-size: 12px; white-space: nowrap; }
+
+      .navy-stage { padding: 10px; gap: 10px; }
+      .navy-hud { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 11.2px; }
+      .navy-coord { font-size: 10.8px; word-break: break-all; }
+      .navy-controls { flex-direction: column; align-items: stretch; gap: 6px; }
+      .navy-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+      .navy-tabs::-webkit-scrollbar { display: none; }
+      .navy-tab { flex-shrink: 0; padding: 5px 11px; }
+      .navy-controls > span { display: none; }
+
+      .bp-sec { padding-top: 26px; margin-top: 26px; }
+      .bp-sec-head { margin-bottom: 16px; }
+      .bp-sec-title h2 { font-size: 20px; line-height: 1.32; }
+      .tufte-grid { gap: 18px; }
+      .prose-col p { font-size: 14.8px; line-height: 1.86; }
+
+      .bench-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+      .bench-tabs::-webkit-scrollbar { display: none; }
+      .bench-tab { flex-shrink: 0; padding: 7px 13px; font-size: 13px; }
+      .bench-board { padding: 12px; gap: 12px; }
+      .bench-code { font-size: 12.2px; padding: 12px; }
+      .bench-spec { padding: 13px; }
+
+      .svg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+      .plate-card .svg-scroll svg { min-width: 520px; }
+      .svg-mobile-hint { display: block; }
+
+      .ledger-row { padding: 12px 13px; }
+      .rev-left, .rev-right { padding: 16px 14px; }
+      .rev-left .btn-primary { width: 100%; justify-content: center; }
+      .rev-cli { font-size: 11.8px; overflow-x: auto; white-space: pre; }
+      .sheet-footer { flex-direction: column; align-items: flex-start; gap: 10px; font-size: 12px; }
+      .lightbox { padding: 12px; }
+      .lb-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
   </style>
 </head>
 <body>
   <header class="draft-topbar">
     <nav class="suite-nav" aria-label="Logo Suite 系列导航">
-      <a class="suite-pill is-here" href="#top">I · LOGOCAD</a>
+      <a class="suite-pill is-here" href="#top"><span class="m-short">I</span><span class="m-full"> · LOGOCAD</span></a>
       <span class="suite-sep">/</span>
-      <a class="suite-pill" href="https://systemsssx.github.io/logocut/">II · LOGOCUT</a>
+      <a class="suite-pill" href="https://systemsssx.github.io/logocut/"><span class="m-short">II</span><span class="m-full"> · LOGOCUT</span></a>
       <span class="suite-sep">/</span>
-      <a class="suite-pill" href="https://systemsssx.github.io/logoview/">III · LOGOVIEW</a>
+      <a class="suite-pill" href="https://systemsssx.github.io/logoview/"><span class="m-short">III</span><span class="m-full"> · LOGOVIEW</span></a>
     </nav>
     <div class="sheet-stamp">DWG <strong>LC-I-220</strong> · OPENCASCADE 7.9.3 · UNITS: MM</div>
     <div class="tb-right">
@@ -590,8 +661,8 @@
             </div>
             <div class="tb-spec-row">
               <div class="tb-spec-cell"><div class="tb-spec-k">KERNEL</div><div class="tb-spec-v">OCCT 7.9.3</div></div>
-              <div class="tb-spec-cell"><div class="tb-spec-k">EXPORT</div><div class="tb-spec-v">STEP · DXF · STL</div></div>
-              <div class="tb-spec-cell"><div class="tb-spec-k">AI BRIDGE</div><div class="tb-spec-v">CLI / :8765</div></div>
+              <div class="tb-spec-cell"><div class="tb-spec-k">EXPORT</div><div class="tb-spec-v">STEP · DXF</div></div>
+              <div class="tb-spec-cell"><div class="tb-spec-k">AI BRIDGE</div><div class="tb-spec-v">CLI :8765</div></div>
             </div>
           </div>
 
@@ -682,6 +753,7 @@
                 <span class="plate-title">图版 I-A · 二维线壳 / 实心实体分流与降维挖孔</span>
                 <span class="plate-code">FIG 01 · WIRE VS SOLID</span>
               </div>
+              <div class="svg-scroll">
               <svg viewBox="0 0 640 246" xmlns="http://www.w3.org/2000/svg">
                 <g font-family="'Cormorant Garamond', 'Noto Serif SC', Georgia, serif">
                   <rect x="10" y="10" width="620" height="104" rx="5" fill="var(--svg-card)" stroke="var(--rule)" stroke-width="1.1"/>
@@ -727,6 +799,8 @@
                   <text x="534" y="203" text-anchor="middle" font-size="10.4" fill="var(--ink-muted)">STEP · DXF · STL</text>
                 </g>
               </svg>
+              </div>
+              <div class="svg-mobile-hint">← 左右滑动查看完整图版 →</div>
               <div class="plate-cap">二维阶段同步跑 Shapely 布尔与解析环追踪，保证导出 STEP 保持真圆弧</div>
             </div>
 
@@ -735,6 +809,7 @@
                 <span class="plate-title">图版 I-B · 局部游标锚点与 AI 本地推图</span>
                 <span class="plate-code">FIG 02 · CURSOR &amp; CLI</span>
               </div>
+              <div class="svg-scroll">
               <svg viewBox="0 0 460 246" xmlns="http://www.w3.org/2000/svg">
                 <g font-family="'Cormorant Garamond', 'Noto Serif SC', Georgia, serif">
                   <rect x="10" y="10" width="440" height="108" rx="5" fill="var(--svg-card)" stroke="var(--rule)" stroke-width="1.1"/>
@@ -769,6 +844,8 @@
                   <text x="24" y="224" font-size="10.4" fill="var(--ink-muted)">纯文本 .lcad 顶附 @META 注释，Git Diff 可读且重开自动恢复视角。</text>
                 </g>
               </svg>
+              </div>
+              <div class="svg-mobile-hint">← 左右滑动查看完整图版 →</div>
               <div class="plate-cap">命令行自动剥除内核横幅，稳定输出纯净 JSON 体检数据供大模型读取</div>
             </div>
           </div>

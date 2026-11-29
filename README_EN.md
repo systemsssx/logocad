@@ -1,44 +1,59 @@
-> **Interactive Project Blog: [https://systemsssx.github.io/logocad/](https://systemsssx.github.io/logocad/)**
->
-> **[简体中文](README.md) | [English](README_EN.md) | [Download Portable](https://github.com/systemsssx/logocad/releases/tag/v2.2.0) | [AI Modeling Guide](AI_MODELING_GUIDE.md) | [Changelog](CHANGELOG.md)**
+<p>
+  <strong>Logo Suite</strong> &nbsp;·&nbsp;
+  <strong>I · LogoCAD</strong> (Parametric CAD) &nbsp;/&nbsp;
+  <a href="https://github.com/systemsssx/logocut">II · LogoCut</a> (Scripted Video) &nbsp;/&nbsp;
+  <a href="https://github.com/systemsssx/logoview">III · LogoView</a> (3D Inspection)
+</p>
 
-# LogoCAD
+# LogoCAD · I
 
-A local code-driven parametric CAD workbench combining a 3D turtle cursor with the OpenCASCADE B-Rep kernel.
+> Interactive Blueprint Monograph: **[https://systemsssx.github.io/logocad/](https://systemsssx.github.io/logocad/)** · [简体中文](README.md) · [Download v2.2.0](https://github.com/systemsssx/logocad/releases/tag/v2.2.0) · [AI Spec](AI_MODELING_GUIDE.md) · [Discussions](https://github.com/systemsssx/logocad/discussions)
 
-[![platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-162024)](https://github.com/systemsssx/logocad/releases)
-[![release](https://img.shields.io/badge/release-v2.2.0-14635C)](https://github.com/systemsssx/logocad/releases/tag/v2.2.0)
-[![blog](https://img.shields.io/badge/docs-HTML%20Blog-9A7B4F)](https://systemsssx.github.io/logocad/)
+A local Windows parametric CAD workbench driven by a **3D spatial cursor** and backed by **OpenCASCADE 7.9.3** for analytic B-Rep surfaces, true circular arcs, and industrial fillets.
 
----
-
-## Highlights
-
-- **3D cursor instead of mental matrix math**: Move along local axes, pitch upright onto side walls, save named anchors (`SET / RESET / SAVE`), and press `T` to snap the camera perpendicular to the active sketch plane.
-- **Strict Wire vs. Face geometry**: Unfilled contours sweep into zero-thickness surface shells (ready for `THICKEN`); filled profiles sweep into solids. Carve planar holes in 2D (`FILL` + `ERASE`) before extruding to avoid brittle 3D coplanar booleans.
-- **True B-Rep & lossless export**: Preserves analytical circles/arcs, builds smooth C2 NURBS lofts, isolates geometry computation in a watchdog subprocess, and exports clean `.STEP`, `.DXF`, and `.STL`.
-- **Plain-text `.lcad` projects & native AI bridge**: Stores camera pose and viewport state in readable header comments, ships an appendable library of industrial components, and lets AI agents validate, export, or live-push parts into the open window (with full undo support).
+![LogoCAD · I Flanged Bearing Seat](docs/screenshots/01-flange-bearing.png)
 
 ---
 
-## Screenshots
+### Cursor-First Geometry, Zero Matrix Headaches
 
-| Flanged Bearing Seat (Split Workbench) | Helical Gear (Transparent + Mesh) |
-| :---: | :---: |
-| ![Flange Bearing](docs/screenshots/01-flange-bearing.png) | ![Helical Gear](docs/screenshots/02-helical-gear-wire.png) |
-| **NURBS Dome Section (Night Theme)** | **Appendable Industrial Parts Codex** |
-| ![Dome Cut](docs/screenshots/03-dome-nurbs-night.png) | ![Parts Codex](docs/screenshots/04-parts-catalog.png) |
+```text
+CIRCLE 72 FILL               // Cut central bore in 2D before extruding
+CIRCLE 24 ERASE
+BODY { UP 10 }
+
+SET "flange_top"             // Save local cursor frame on flange face
+REPEAT 6 AS i
+  RESET "flange_top"
+  ROTATE Z (i * 60)
+  GO 27
+  CBORE "M4" THROUGH         // 6 standard M4 counterbores on Ø54mm PCD
+END
+```
 
 ---
 
-## Download & Run
+### Architecture at a Glance
 
-Download `LogoCAD_Portable_Win64.zip` (`150.73 MB`) from [Releases v2.2.0](https://github.com/systemsssx/logocad/releases/tag/v2.2.0), extract, and run `LogoCAD.exe` (includes `LogoCAD-CLI.exe` for agents).
+| Layer | Design |
+| :--- | :--- |
+| **3D Local Cursor** | `SET / RESET / SAVE` named poses; press `T` to align camera orthogonally to the active tilted sketch plane |
+| **Wire Shell vs. Solid** | Profiles without `FILL` loft into open zero-thickness shells (`THICKEN` for uniform wall); `FILL + ERASE` cuts planar holes cleanly in 2D |
+| **B-Rep Kernel & Safety** | Analytic arcs + smooth C2 NURBS lofting inside a pre-warmed worker subprocess with an 8-second timeout watchdog |
+| **Plain-Text Projects** | `.lcad` files stay diff-friendly while storing viewport camera & clipping states in `@META` headers; exports `.STEP`, `.DXF`, `.STL` |
+| **AI Bridge** | Ships `AI_MODELING_GUIDE.md`, `logocad_cli.py`, and local `:8765` push API backed by a 120-step undo stack |
 
-Or run from source:
+---
+
+### Download & CLI (Windows 10 / 11 x64)
+
+Grab `LogoCAD_Portable_Win64.zip` (`150.73 MB`) from **[Releases v2.2.0](https://github.com/systemsssx/logocad/releases/tag/v2.2.0)** and launch `LogoCAD.exe` directly (includes `LogoCAD-CLI.exe`, no separate Python/OCCT install needed).
+
+- **SHA256**: `16EB708CE1F8371CF7AD847B8783650633E0047024B549C1F42D6C08C3CC02A4`
+
 ```powershell
 python launch_logocad.py
 python logocad_cli.py validate presets\01_flanged_bearing_seat.lcad
+python logocad_cli.py export presets\04_helical_gear.lcad -o gear.step
+python logocad_cli.py push presets\01_flanged_bearing_seat.lcad
 ```
-
-Built with [OpenCASCADE (OCP)](https://dev.opencascade.org/), [Shapely](https://shapely.readthedocs.io/), [ezdxf](https://ezdxf.readthedocs.io/), [Three.js](https://threejs.org/), and [FastAPI](https://fastapi.tiangolo.com/). All rights reserved.

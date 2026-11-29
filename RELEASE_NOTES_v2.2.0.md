@@ -1,4 +1,4 @@
-# LogoCAD v2.2.0（免安装绿色独立版）
+# LogoCAD · I v2.2.0（免安装绿色独立版）
 
 包含无黑框桌面工作台 `LogoCAD.exe`、AI 命令行工具 `LogoCAD-CLI.exe`、内置 OpenCASCADE 7.9.3 解析几何运行库、离线衬线字体与 5 套参考建模工程。
 
